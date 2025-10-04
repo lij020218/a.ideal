@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>커뮤니티 홈 - A.ideal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-neutral-50 text-neutral-900 min-h-screen flex flex-col">
+
+  <!-- ✅ Navbar (홈과 동일) -->
+  <nav class="border-b border-neutral-200 bg-white">
+    <div class="max-w-6xl mx-auto flex justify-between items-center px-4 py-4">
+      <!-- 왼쪽: 로고 -->
+      <div class="flex items-center gap-3">
+        <button id="menuBtn" class="p-2 rounded hover:bg-neutral-100">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+               class="w-6 h-6 text-neutral-700">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <h1 class="text-xl font-bold">
+          <a href="/" class="hover:underline">A.ideal</a>
+        </h1>
+      </div>
+      <!-- 오른쪽: 로그인/회원가입 or 마이페이지/로그아웃 -->
+      <div id="authArea"></div>
+    </div>
+  </nav>
+
+  <!-- ✅ 사이드바 -->
+  <div id="sidebar" class="fixed inset-y-0 left-0 w-64 bg-white border-r border-neutral-200 shadow-lg transform -translate-x-full transition-transform duration-300 z-50">
+    <div class="flex justify-between items-center p-4 border-b">
+      <h2 class="text-lg font-bold">메뉴</h2>
+      <button id="closeSidebar" class="p-1 rounded hover:bg-neutral-100">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+             class="w-6 h-6 text-neutral-700">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <div class="p-4">
+      <ul class="space-y-3">
+        <li><a href="/" class="block hover:underline">홈</a></li>
+        <li><a href="/mypage/" class="block hover:underline">마이페이지</a></li>
+        <li><a href="#" class="block hover:underline">내 프롬프트</a></li>
+        <li>
+          <button id="communityBtn" class="w-full flex justify-between items-center hover:underline">
+            커뮤니티
+            <svg id="communityArrow" xmlns="http://www.w3.org/2000/svg" fill="none" 
+                 viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
+                 class="w-4 h-4 transform transition-transform">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <ul id="communitySub" class="mt-2 ml-4 space-y-2 hidden">
+            <li><a href="/community/editors/" class="block hover:underline">편집자들의 방</a></li>
+            <li><a href="/community/designers/" class="block hover:underline">디자이너들의 방</a></li>
+            <li><a href="/community/founders/" class="block hover:underline">창업가들의 방</a></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ✅ Hero -->
+  <header class="text-center py-8">
+    <h1 class="text-3xl md:text-4xl font-bold">도전자들의 생각들</h1>
+    <p class="mt-3 text-neutral-600">당신과 같은 길을 걷는 사람들을 만나보세요.</p>
+  </header>
+
+  <!-- ✅ 방 카드 -->
+  <main class="flex-1 flex items-center justify-center px-4">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl w-full">
+      <a href="/community/editors/" 
+         class="aspect-square rounded-2xl bg-neutral-900 text-white flex items-center justify-center 
+                font-semibold text-xl shadow-lg hover:shadow-xl hover:-translate-y-1 transition">
+        편집자들의 방
+      </a>
+      <a href="/community/designers/" 
+         class="aspect-square rounded-2xl bg-neutral-900 text-white flex items-center justify-center 
+                font-semibold text-xl shadow-lg hover:shadow-xl hover:-translate-y-1 transition">
+        디자이너들의 방
+      </a>
+      <a href="/community/founders/" 
+         class="aspect-square rounded-2xl bg-neutral-900 text-white flex items-center justify-center 
+                font-semibold text-xl shadow-lg hover:shadow-xl hover:-translate-y-1 transition">
+        창업가들의 방
+      </a>
+    </div>
+  </main>
+
+  <!-- ✅ Auth Modal (홈과 동일하게 추가) -->
+  <div id="authModal" class="hidden fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-6 w-96">
+      <h2 id="authTitle" class="text-lg font-bold mb-4">로그인</h2>
+      <input id="username" type="text" placeholder="아이디" autocomplete="username" class="w-full mb-2 px-3 py-2 border rounded" />
+      <p id="usernameMsg" class="text-xs mt-1"></p>
+      <input id="email" type="email" placeholder="이메일" autocomplete="email" class="w-full mb-2 px-3 py-2 border rounded hidden" />
+      <input id="password" type="password" placeholder="비밀번호" autocomplete="current-password" class="w-full mb-2 px-3 py-2 border rounded" />
+      <p id="passwordHint" class="text-xs text-gray-500 mb-2 hidden">비밀번호는 영문자, 숫자, 특수문자를 포함해 8자리 이상이어야 합니다.</p>
+      <input id="password2" type="password" placeholder="비밀번호 확인" autocomplete="new-password" class="w-full mb-4 px-3 py-2 border rounded hidden" />
+      <p id="authError" class="text-xs text-red-600 mb-3 hidden"></p>
+      <div class="flex justify-end gap-2">
+        <button id="authCancel" class="px-3 py-2 rounded border">취소</button>
+        <button id="authOk" class="px-3 py-2 rounded bg-neutral-900 text-white">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ Script: 사이드바 & 로그인 상태 & Auth -->
+  <script>
+    const sidebar = document.getElementById("sidebar");
+    const menuBtn = document.getElementById("menuBtn");
+    const closeSidebar = document.getElementById("closeSidebar");
+    const communityBtn = document.getElementById("communityBtn");
+    const communitySub = document.getElementById("communitySub");
+    const communityArrow = document.getElementById("communityArrow");
+
+    menuBtn.addEventListener("click", () => {
+      sidebar.classList.remove("-translate-x-full");
+    });
+    closeSidebar.addEventListener("click", () => {
+      sidebar.classList.add("-translate-x-full");
+    });
+    communityBtn.addEventListener("click", () => {
+      communitySub.classList.toggle("hidden");
+      communityArrow.classList.toggle("rotate-180");
+    });
+
+    // ✅ 로그인 상태 관리
+    function renderAuthState() {
+      const access = localStorage.getItem("access");
+      const authArea = document.getElementById("authArea");
+      if (access) {
+  authArea.innerHTML = `
+    <button id="logoutBtn"
+       class="inline-flex items-center px-4 py-2 rounded-lg border border-neutral-300 text-sm font-medium text-neutral-700 hover:bg-neutral-100">
+       로그아웃
+    </button>
+    <a href="/mypage/"
+       class="inline-flex items-center px-4 py-2 rounded-lg bg-neutral-900 text-white text-sm font-medium hover:bg-black">
+       마이페이지
+    </a>
+  `;
+  document.getElementById("logoutBtn").onclick = logout;
+}
+else {
+        authArea.innerHTML = `
+          <button id="loginBtn" class="px-3 py-2 text-sm rounded bg-neutral-900 text-white">로그인</button>
+          <button id="signupBtn" class="px-3 py-2 text-sm rounded border">회원가입</button>
+        `;
+        document.getElementById("loginBtn").onclick  = () => openAuth("login");
+        document.getElementById("signupBtn").onclick = () => openAuth("signup");
+      }
+    }
+    function logout(){
+      localStorage.removeItem("access");
+      localStorage.removeItem("refresh");
+      alert("로그아웃 완료!");
+      renderAuthState();
+    }
+    renderAuthState();
+
+    // ✅ Auth Modal 제어
+    const authModal   = document.getElementById("authModal");
+    const authTitle   = document.getElementById("authTitle");
+    const usernameEl  = document.getElementById("username");
+    const emailEl     = document.getElementById("email");
+    const passwordEl  = document.getElementById("password");
+    const password2El = document.getElementById("password2");
+    const passwordHint= document.getElementById("passwordHint");
+    const authError   = document.getElementById("authError");
+    const authCancel  = document.getElementById("authCancel");
+    const authOk      = document.getElementById("authOk");
+    let authMode = "login";
+
+    function openAuth(mode){
+      authMode = mode;
+      authTitle.textContent = mode === "login" ? "로그인" : "회원가입";
+      authModal.classList.remove("hidden");
+      emailEl.classList.toggle("hidden", mode !== "signup");
+      password2El.classList.toggle("hidden", mode !== "signup");
+      passwordHint.classList.toggle("hidden", mode !== "signup");
+      passwordEl.setAttribute("autocomplete", mode === "signup" ? "new-password" : "current-password");
+      usernameEl.setAttribute("autocomplete", "username");
+      if (mode === "signup") password2El.setAttribute("autocomplete", "new-password");
+      authError.textContent = "";
+      authError.classList.add("hidden");
+    }
+    function closeAuth(){ authModal.classList.add("hidden"); }
+    authCancel.addEventListener("click", closeAuth);
+    authOk.addEventListener("click", submitAuth);
+
+    async function submitAuth(){
+      const username = usernameEl.value.trim();
+      const email    = emailEl.value.trim();
+      const password = passwordEl.value;
+      const password2= password2El.value;
+      authError.textContent = "";
+      authError.classList.add("hidden");
+
+      if (authMode === "signup") {
+        if (password !== password2) {
+          authError.textContent = "비밀번호가 일치하지 않습니다.";
+          authError.classList.remove("hidden");
+          return;
+        }
+        const res = await fetch("/api/signup/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, email, password })
+        });
+        if (res.ok) {
+          alert("회원가입 완료! 로그인해주세요.");
+          closeAuth();
+        } else {
+          const data = await res.json().catch(()=> ({}));
+          const msg = typeof data === "object" ? Object.values(data).flat().join(" ") : "";
+          authError.textContent = msg || "회원가입 실패: 입력값을 확인해주세요.";
+          authError.classList.remove("hidden");
+        }
+      } else {
+        const res = await fetch("/api/token/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json().catch(()=> ({}));
+        if (data.access) {
+          localStorage.setItem("access", data.access);
+          localStorage.setItem("refresh", data.refresh);
+          alert("로그인 성공!");
+          closeAuth();
+          renderAuthState();
+        } else {
+          authError.textContent = "로그인 실패: 아이디 또는 비밀번호를 확인해주세요.";
+          authError.classList.remove("hidden");
+        }
+      }
+    }
+  </script>
+</body>
+</html>
+
+

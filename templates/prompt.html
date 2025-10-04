@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>A.ideal — 어떤 세상을 만들어 나가고 싶으세요?</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-neutral-50 text-neutral-900 antialiased min-h-screen flex flex-col">
+
+  <!-- ✅ Honeypot: 브라우저 자동완성 방지 -->
+  <div aria-hidden="true" class="fixed -left-[9999px] top-0 w-px h-px overflow-hidden pointer-events-none">
+    <form autocomplete="on">
+      <input type="text" autocomplete="username" />
+      <input type="password" autocomplete="current-password" />
+      <input type="email" autocomplete="email" />
+    </form>
+  </div>
+
+  <!-- ✅ Navbar -->
+  <nav class="border-b border-neutral-200 bg-white">
+    <div class="max-w-6xl mx-auto flex justify-between items-center px-4 py-4">
+      <div class="flex items-center gap-3">
+        <button id="menuBtn" class="p-2 rounded hover:bg-neutral-100">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6 text-neutral-700">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <h1 class="text-xl font-bold">
+          <a href="/" class="hover:underline">A.ideal</a>
+        </h1>
+      </div>
+
+      <div id="authArea">
+        <button id="loginBtn" class="px-3 py-2 text-sm rounded bg-neutral-900 text-white">로그인</button>
+        <button id="signupBtn" class="px-3 py-2 text-sm rounded border">회원가입</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ✅ Sidebar -->
+  <div id="sidebar" class="fixed inset-y-0 left-0 w-64 bg-white border-r border-neutral-200 shadow-lg transform -translate-x-full transition-transform duration-300 z-50">
+    <div class="flex justify-between items-center p-4 border-b">
+      <h2 class="text-lg font-bold">메뉴</h2>
+      <button id="closeSidebar" class="p-1 rounded hover:bg-neutral-100">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6 text-neutral-700">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <div class="p-4">
+      <ul class="space-y-3">
+        <li><a href="/" class="block hover:underline">홈</a></li>
+        <li><a href="/mypage/" class="block hover:underline">마이페이지</a></li>
+        <li><a href="#" class="block hover:underline">내 프롬프트</a></li>
+        <li>
+          <button id="communityBtn" class="w-full flex justify-between items-center hover:underline">
+            커뮤니티
+            <svg id="communityArrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 transform transition-transform">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <ul id="communitySub" class="mt-2 ml-4 space-y-2 hidden">
+            <li><a href="/community/editors/" class="block hover:underline">편집자들의 방</a></li>
+            <li><a href="/community/designers/" class="block hover:underline">디자이너들의 방</a></li>
+            <li><a href="/community/founders/" class="block hover:underline">창업가들의 방</a></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ✅ Hero -->
+  <header class="text-center py-8 md:py-12">
+    <h1 class="text-3xl md:text-5xl font-bold leading-tight">어떤 세상을 만들어 나가고 싶으세요?</h1>
+    <p class="mt-3 text-neutral-600 md:text-lg">실제 업계 사람들이 사용하는 프롬프트를 추천합니다.</p>
+  </header>
+
+  <!-- ✅ Main -->
+  <main class="flex-1 w-full">
+    <div class="max-w-6xl mx-auto px-4">
+      <section class="rounded-2xl border border-neutral-200 bg-white shadow-sm flex flex-col h-[calc(100vh-200px)]">
+        <div id="chatWindow" class="flex-1 overflow-y-auto p-4 space-y-4 text-sm text-neutral-800 pb-24">
+          <div class="flex justify-start">
+            <div class="bg-neutral-100 border rounded-xl p-4 w-full shadow-sm">
+              <div class="text-sm font-semibold text-neutral-700 mb-3">추천 카테고리</div>
+              <div class="flex gap-2 flex-wrap">
+                <button onclick="sendCategory('가구 디자이너')" class="flex-1 px-3 py-2 rounded-lg bg-neutral-800/40 text-white text-center hover:bg-neutral-800/60">가구 디자이너</button>
+                <button onclick="sendCategory('영상 편집')" class="flex-1 px-3 py-2 rounded-lg bg-neutral-800/40 text-white text-center hover:bg-neutral-800/60">영상 편집</button>
+                <button onclick="sendCategory('마케팅')" class="flex-1 px-3 py-2 rounded-lg bg-neutral-800/40 text-white text-center hover:bg-neutral-800/60">마케팅</button>
+                <button onclick="sendCategory('스타트업 창업가')" class="flex-1 px-3 py-2 rounded-lg bg-neutral-800/40 text-white text-center hover:bg-neutral-800/60">스타트업 창업가</button>
+                <button onclick="sendCategory('웹사이트 제작자')" class="flex-1 px-3 py-2 rounded-lg bg-neutral-800/40 text-white text-center hover:bg-neutral-800/60">웹사이트 제작자</button>
+                <button onclick="sendCategory('소셜 미디어 콘텐츠 제작자')" class="flex-1 px-3 py-2 rounded-lg bg-neutral-800/40 text-white text-center hover:bg-neutral-800/60">소셜 미디어 콘텐츠 제작자</button>
+                <button onclick="sendCategory('교사 & 교육자')" class="flex-1 px-3 py-2 rounded-lg bg-neutral-800/40 text-white text-center hover:bg-neutral-800/60">교사 & 교육자</button>
+                <button onclick="sendCategory('프로그래머')" class="flex-1 px-3 py-2 rounded-lg bg-neutral-800/40 text-white text-center hover:bg-neutral-800/60">프로그래머</button>
+              </div>
+            </div>
+          </div>
+          <div id="placeholder" class="text-center text-neutral-400"></div>
+        </div>
+
+        <div class="fixed bottom-6 left-0 right-0 px-4">
+          <div class="max-w-3xl mx-auto">
+            <form id="chatForm" class="flex gap-2 bg-white border rounded-2xl shadow-lg p-2">
+              <input id="chatInput" type="text" placeholder="당신의 세상을 만들어 나가세요." autocomplete="off" class="flex-1 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-neutral-900" />
+              <button type="submit" class="px-5 py-3 rounded-xl bg-neutral-900 text-white font-medium hover:bg-black">보내기</button>
+            </form>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- ✅ Sidebar 토글 -->
+  <script>
+    const sidebar = document.getElementById("sidebar");
+    const menuBtn = document.getElementById("menuBtn");
+    const closeSidebar = document.getElementById("closeSidebar");
+    const communityBtn = document.getElementById("communityBtn");
+    const communitySub = document.getElementById("communitySub");
+    const communityArrow = document.getElementById("communityArrow");
+
+    communityBtn.addEventListener("click", () => {
+      communitySub.classList.toggle("hidden");
+      communityArrow.classList.toggle("rotate-180");
+    });
+    menuBtn.addEventListener("click", () => sidebar.classList.remove("-translate-x-full"));
+    closeSidebar.addEventListener("click", () => sidebar.classList.add("-translate-x-full"));
+
+    function getQueryParam(name) {
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get(name) || "";
+    }
+    window.addEventListener("DOMContentLoaded", () => {
+      const query = getQueryParam("q");
+      if (query) {
+        chatInput.value = query;
+        chatForm.dispatchEvent(new Event("submit", {bubbles:true}));
+      }
+    });
+  </script>
+
+  <!-- ✅ Auth Modal -->
+  <div id="authModal" class="hidden fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-6 w-96">
+      <h2 id="authTitle" class="text-lg font-bold mb-4">로그인</h2>
+      <input id="username" type="text" placeholder="아이디" autocomplete="username" class="w-full mb-2 px-3 py-2 border rounded" />
+      <p id="usernameMsg" class="text-xs mt-1"></p>
+      <input id="email" type="email" placeholder="이메일" autocomplete="email" class="w-full mb-2 px-3 py-2 border rounded hidden" />
+      <input id="password" type="password" placeholder="비밀번호" autocomplete="current-password" class="w-full mb-2 px-3 py-2 border rounded" />
+      <p id="passwordHint" class="text-xs text-gray-500 mb-2 hidden">비밀번호는 영문자, 숫자, 특수문자를 포함해 8자리 이상이어야 합니다.</p>
+      <input id="password2" type="password" placeholder="비밀번호 확인" autocomplete="new-password" class="w-full mb-4 px-3 py-2 border rounded hidden" />
+      <p id="authError" class="text-xs text-red-600 mb-3 hidden"></p>
+      <div class="flex justify-end gap-2">
+        <button id="authCancel" class="px-3 py-2 rounded border">취소</button>
+        <button id="authOk" class="px-3 py-2 rounded bg-neutral-900 text-white">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ Scripts -->
+  <script>
+    
+    // ✅ API 요청 유틸 함수 (토큰 자동 갱신 지원)
+async function apiFetch(url, options = {}) {
+  const token = localStorage.getItem("access");
+  const headers = {
+    "Content-Type": "application/json",
+    ...(options.headers || {})
+  };
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
+  let res = await fetch(url, { ...options, headers });
+
+  // ✅ access 토큰 만료 → refresh로 갱신
+  if (res.status === 401) {
+    const refresh = localStorage.getItem("refresh");
+    if (refresh) {
+      const refreshRes = await fetch("/api/token/refresh/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh }),
+      });
+      const refreshData = await refreshRes.json();
+
+      if (refreshRes.ok && refreshData.access) {
+        // 새 토큰 저장
+        localStorage.setItem("access", refreshData.access);
+
+        // 다시 요청 시도
+        headers["Authorization"] = `Bearer ${refreshData.access}`;
+        res = await fetch(url, { ...options, headers });
+      } else {
+        // refresh도 만료 → 로그아웃 처리
+        localStorage.removeItem("access");
+        localStorage.removeItem("refresh");
+        alert("세션이 만료되었습니다. 다시 로그인 해주세요.");
+        throw new Error("세션 만료");
+      }
+    }
+  }
+
+  return res;
+}
+
+
+
+    // --- 유틸 ---
+    function escapeHtml(str){ return String(str).replace(/[&<>"]/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[s])); }
+    function uid(prefix="id"){ return `${prefix}-${Math.random().toString(36).slice(2,9)}`; }
+
+    // --- 채팅 전역 ---
+    const chatWindow  = document.getElementById("chatWindow");
+    const chatForm    = document.getElementById("chatForm");
+    const chatInput   = document.getElementById("chatInput");
+    const placeholder = document.getElementById("placeholder");
+    let lastQuery = "";
+
+    (function preventAutofill(){
+      chatInput.name = "chat_" + Math.random().toString(36).slice(2);
+      chatInput.setAttribute("readonly", "readonly");
+      const unlock = () => chatInput.removeAttribute("readonly");
+      ["focus","mousedown","keydown","touchstart"].forEach(evt => {
+        chatInput.addEventListener(evt, unlock, { once:true });
+      });
+    })();
+
+    function addMessage(role, html, tone="neutral") {
+      if (placeholder) placeholder.remove();
+      const wrap = document.createElement("div");
+      if (role === "user") {
+        wrap.className = "flex justify-end";
+        wrap.innerHTML = `<div class="max-w-xs bg-neutral-900 text-white rounded-xl px-4 py-2 whitespace-pre-wrap">${escapeHtml(html)}</div>`;
+      } else {
+        wrap.className = "flex justify-start";
+        const palette = tone === "green"
+          ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+          : tone === "indigo"
+            ? "border-indigo-200 bg-indigo-50 text-indigo-800"
+            : "border-neutral-200 bg-white";
+        wrap.innerHTML = `<div class="max-w-2xl rounded-2xl border ${palette} p-4 shadow-sm">${html}</div>`;
+      }
+      chatWindow.appendChild(wrap);
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+      return wrap;
+    }
+
+    // --- 프롬프트 카드 ---
+    function makeCard(item, source){
+      const title = item.title || "제목 없음";
+      const body  = item.content || "";
+      const tags  = (item.tags || "").toString();
+      const liked = item.user_feedback === "like";
+      const disliked = item.user_feedback === "dislike";
+      const badge = source === "database"
+        ? `<span class="inline-block px-2 py-1 text-xs font-medium rounded-full bg-emerald-100 text-emerald-700">실제 사례</span>`
+        : `<span class="inline-block px-2 py-1 text-xs font-medium rounded-full bg-indigo-100 text-indigo-700">AI 제안</span>`;
+      const copyId   = uid("copy");
+      const likeId   = uid("like");
+      const dislikeId= uid("dislike");
+      const userFeedback = item.user_feedback; // "like", "dislike", or null
+      const likeActive   = userFeedback === "like" ? "bg-green-600 text-white" : "";
+      const dislikeActive= userFeedback === "dislike" ? "bg-red-600 text-white" : "";
+
+      const canFeedback = !!item.id && source === "database"; // [FIX] AI 제안에는 id가 없을 수 있음
+
+      return `
+        <div class="flex items-center justify-between">${badge}</div>
+    <h3 class="mt-2 font-semibold">${escapeHtml(title)}</h3>
+    <p class="mt-2 text-sm whitespace-pre-wrap">${escapeHtml(body)}</p>
+    <div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+      ${tags ? tags.split(",").slice(0,4).map(t=>`<span class="px-2 py-1 rounded-full border">${escapeHtml(t.trim())}</span>`).join("") : ""}
+    </div>
+    <div class="mt-4 flex gap-2">
+      <button id="${copyId}" class="rounded-lg border px-3 py-2 text-sm hover:bg-neutral-50"
+              data-copy="${escapeHtml(body || title)}">프롬프트 복사</button>
+
+      ${
+        canFeedback
+        ? `
+          <button id="${likeId}" class="rounded-lg border px-3 py-2 text-sm hover:bg-neutral-50 ${likeActive}"
+                  data-feedback="like" data-prompt="${item.id}">👍 좋아요</button>
+          <button id="${dislikeId}" class="rounded-lg border px-3 py-2 text-sm hover:bg-neutral-50 ${dislikeActive}"
+                  data-feedback="dislike" data-prompt="${item.id}">👎 싫어요</button>
+          `
+        : `<span class="text-xs text-neutral-400">AI 제안은 저장 불가</span>`
+      }
+        </div>
+      `;
+    }
+
+    function bindCopyButtons(scope){
+      scope.querySelectorAll("[data-copy]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          navigator.clipboard.writeText(btn.dataset.copy).then(()=>{
+            const old = btn.textContent;
+            btn.textContent = "복사됨!";
+            setTimeout(()=> btn.textContent = old, 1400);
+          });
+        });
+      });
+    }
+
+    // [CHANGE] bindFeedbackButtons 함수
+function bindFeedbackButtons(scope){
+  scope.querySelectorAll("[data-feedback]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const promptId = btn.dataset.prompt;
+      if (!promptId) return; // 아이디 없는(AI) 카드는 스킵
+
+      const feedbackType = btn.dataset.feedback; // "like" | "dislike"
+      const token = localStorage.getItem("access");
+      if (!token) { alert("로그인이 필요합니다."); return; }
+
+      try {
+        const res = await fetch(`/api/prompts/${promptId}/feedback/`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({ feedback: feedbackType })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          // 성공 시 UI 토글 (둘 중 하나만 활성화)
+          const group = btn.parentElement.querySelectorAll("[data-feedback]");
+          group.forEach(b => b.classList.remove(
+            "bg-green-600","text-white","border-green-700",
+            "bg-red-600","text-white","border-red-700"
+          ));
+          if (feedbackType === "like") {
+            btn.classList.add("bg-green-600","text-white","border-green-700");
+          } else {
+            btn.classList.add("bg-red-600","text-white","border-red-700");
+          }
+        } else {
+          alert(data.error || "저장 실패");
+        }
+      } catch (err) {
+        alert("서버 오류: " + err.message);
+      }
+    });
+  });
+}
+
+
+
+    // --- 서버 통신 ---
+async function fetchRecommend(q, forceAI = false) {
+  const url = `/api/recommend/?q=${encodeURIComponent(q)}${forceAI ? "&source=ai" : ""}`;
+
+  // [변경] apiFetch 사용해서 토큰 자동 처리
+  const res = await apiFetch(url, {
+    method: "GET",
+    headers: {
+      "Accept": "application/json"
+    }
+  });
+
+  if (!res.ok) {
+    const msg = await res.text().catch(() => "");
+    throw new Error(msg || "네트워크 오류");
+  }
+
+  return res.json();
+}
+
+
+    // --- 전송 이벤트 ---
+    chatForm.addEventListener("submit", onSend);
+    async function onSend(e){
+      if (e) e.preventDefault();
+      const text = chatInput.value.trim();
+      if (!text) return;
+      lastQuery = text;
+      addMessage("user", text);
+      chatInput.value = "";
+
+      try {
+        const data = await fetchRecommend(text, false);
+        renderResults(data);
+      } catch (err) {
+        addMessage("assistant", `<p class="text-sm">오류: ${escapeHtml(err.message || err)}</p>`);
+      }
+    }
+
+    function sendCategory(cat){
+      chatInput.value = cat;
+      chatForm.dispatchEvent(new Event("submit", {bubbles:true, cancelable:true}));
+    }
+
+    function renderResults(data){
+      const items = data.results || [];
+      if (!Array.isArray(items) || items.length === 0) {
+        addMessage("assistant", `<p class="text-sm">표시할 항목이 없습니다.</p>`);
+        return;
+      }
+
+      const tone = data.source === "database" ? "green" : "indigo";
+
+      items.forEach(it => {
+        const html = `<article>${makeCard(it, data.source)}</article>`;
+        const bubble = addMessage("assistant", html, tone);
+        bindCopyButtons(bubble);
+        bindFeedbackButtons(bubble); // [FIX] 에러 방지 로직 포함
+      });
+
+      if (data.source === "database") {
+        const btnId = uid("forceAI");
+        const ctaHTML = `
+          <div class="rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-indigo-800 text-sm">
+            <div class="font-medium">더 다양한 아이디어가 필요하신가요?</div>
+            <p class="mt-1">AI에게 같은 주제로 새로운 프롬프트를 요청해 보세요.</p>
+            <button id="${btnId}" class="mt-3 px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs hover:bg-indigo-700">
+              A.I.에게 제안받기
+            </button>
+          </div>`;
+        const ctaBubble = addMessage("assistant", ctaHTML, "indigo");
+
+        ctaBubble.querySelector("#"+btnId).addEventListener("click", async ()=>{
+          const loadingBubble = addMessage("assistant", `<span class="text-sm">🤖 AI가 제안 중입니다...</span>`, "indigo");
+          try {
+            const aiData = await fetchRecommend(lastQuery || "", true);
+            loadingBubble.remove();
+            renderResults(aiData, true);
+          } catch (e) {
+            loadingBubble.remove();
+            addMessage("assistant", `<p class="text-sm">AI 호출 실패: ${escapeHtml(e.message || e)}</p>`);
+          }
+        });
+      }
+    }
+
+    // --- 로그인 상태 관리 ---
+    function renderAuthState() {
+      const access = localStorage.getItem("access");
+      const authArea = document.getElementById("authArea");
+      if (access) {
+        authArea.innerHTML = `
+          <button id="logoutBtn" class="inline-flex items-center px-4 py-2 rounded-lg border border-neutral-300 text-sm font-medium text-neutral-700 hover:bg-neutral-100">로그아웃</button>
+          <a href="/mypage/" class="inline-flex items-center px-4 py-2 rounded-lg bg-neutral-900 text-white text-sm font-medium hover:bg-black">마이페이지</a>
+        `;
+        document.getElementById("logoutBtn").onclick = logout;
+      } else {
+        authArea.innerHTML = `
+          <button id="loginBtn" class="px-3 py-2 text-sm rounded bg-neutral-900 text-white">로그인</button>
+          <button id="signupBtn" class="px-3 py-2 text-sm rounded border">회원가입</button>
+        `;
+        document.getElementById("loginBtn").onclick  = () => openAuth("login");
+        document.getElementById("signupBtn").onclick = () => openAuth("signup");
+      }
+    }
+    function logout(){
+      localStorage.removeItem("access");
+      localStorage.removeItem("refresh");
+      alert("로그아웃 완료!");
+      renderAuthState();
+    }
+    renderAuthState();
+
+    // --- Auth Modal ---
+    const authModal   = document.getElementById("authModal");
+    const authTitle   = document.getElementById("authTitle");
+    const usernameEl  = document.getElementById("username");
+    const emailEl     = document.getElementById("email");
+    const passwordEl  = document.getElementById("password");
+    const password2El = document.getElementById("password2");
+    const passwordHint= document.getElementById("passwordHint");
+    const authError   = document.getElementById("authError");
+    const authCancel  = document.getElementById("authCancel");
+    const authOk      = document.getElementById("authOk");
+    let authMode = "login";
+
+    function openAuth(mode){
+      authMode = mode;
+      authTitle.textContent = mode === "login" ? "로그인" : "회원가입";
+      authModal.classList.remove("hidden");
+      emailEl.classList.toggle("hidden", mode !== "signup");
+      password2El.classList.toggle("hidden", mode !== "signup");
+      passwordHint.classList.toggle("hidden", mode !== "signup");
+      passwordEl.setAttribute("autocomplete", mode === "signup" ? "new-password" : "current-password");
+      usernameEl.setAttribute("autocomplete", "username");
+      if (mode === "signup") password2El.setAttribute("autocomplete", "new-password");
+      authError.textContent = "";
+      authError.classList.add("hidden");
+    }
+    function closeAuth(){ authModal.classList.add("hidden"); }
+    authCancel.addEventListener("click", closeAuth);
+    authOk.addEventListener("click", submitAuth);
+
+    async function submitAuth(){
+      const username = usernameEl.value.trim();
+      const email    = emailEl.value.trim();
+      const password = passwordEl.value;
+      const password2= password2El.value;
+      authError.textContent = "";
+      authError.classList.add("hidden");
+
+      if (authMode === "signup") {
+        if (password !== password2) {
+          authError.textContent = "비밀번호가 일치하지 않습니다.";
+          authError.classList.remove("hidden");
+          return;
+        }
+        const res = await fetch("/api/signup/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, email, password })
+        });
+        if (res.ok) {
+          alert("회원가입 완료! 로그인해주세요.");
+          closeAuth();
+        } else {
+          const data = await res.json().catch(()=> ({}));
+          const msg = typeof data === "object" ? Object.values(data).flat().join(" ") : "";
+          authError.textContent = msg || "회원가입 실패: 입력값을 확인해주세요.";
+          authError.classList.remove("hidden");
+        }
+      } else {
+        const res = await fetch("/api/token/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json().catch(()=> ({}));
+        if (data.access) {
+          localStorage.setItem("access", data.access);
+          localStorage.setItem("refresh", data.refresh);
+          alert("로그인 성공!");
+          closeAuth();
+          renderAuthState();
+        } else {
+          authError.textContent = "로그인 실패: 아이디 또는 비밀번호를 확인해주세요.";
+          authError.classList.remove("hidden");
+        }
+      }
+    }
+  </script>
+</body>
+</html>

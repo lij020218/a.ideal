@@ -1,0 +1,72 @@
+<!-- templates/mypage.html -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>마이페이지</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-neutral-50 text-neutral-900 antialiased">
+
+  <!-- ✅ Navbar -->
+  <nav class="border-b border-neutral-200 bg-white">
+    <div class="max-w-6xl mx-auto flex justify-between items-center px-4 py-4">
+      <h1 class="text-xl font-bold">
+        <a href="/" class="hover:underline">A.ideal</a>
+      </h1>
+      <div>
+        <a href="/mypage/" class="px-3 py-2 rounded border bg-neutral-100">마이페이지</a>
+        <button onclick="logout()" class="px-3 py-2 rounded bg-red-500 text-white">로그아웃</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ✅ 마이페이지 본문 -->
+  <div class="max-w-2xl mx-auto mt-10 p-6 bg-white shadow rounded">
+    <h1 class="text-xl font-bold mb-4">마이페이지</h1>
+    <p><strong>아이디:</strong> <span id="mypageUsername"></span></p>
+    <p><strong>이메일:</strong> <span id="mypageEmail"></span></p>
+    <p><strong>가입일:</strong> <span id="mypageJoined"></span></p>
+  </div>
+
+  <script>
+    async function loadMyPage() {
+      const access = localStorage.getItem("access");
+      if (!access) {
+        alert("로그인이 필요합니다.");
+        window.location.href = "/";
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/me/", {
+          headers: {
+            "Authorization": `Bearer ${access}`
+          }
+        });
+
+        if (!res.ok) throw new Error("불러오기 실패");
+
+        const data = await res.json();
+        document.getElementById("mypageUsername").textContent = data.username;
+        document.getElementById("mypageEmail").textContent = data.email;
+        document.getElementById("mypageJoined").textContent = data.date_joined;
+      } catch (e) {
+        alert("오류: " + e.message);
+        window.location.href = "/";
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem("access");
+      localStorage.removeItem("refresh");
+      alert("로그아웃 완료!");
+      window.location.href = "/";
+    }
+
+    loadMyPage();
+  </script>
+</body>
+</html>
+
+
